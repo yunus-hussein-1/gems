@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎡 عجلة الحظ الفائقة</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎡 عجلة الحظ الفائقة 🎡</h1>
+            <p class="subtitle">أضف أسماءك وابدأ الدوران!</p>
+        </header>
+
+        <div class="main-content">
+            <div class="wheel-section">
+                <div class="wheel-container">
+                    <div class="pointer"></div>
+                    <canvas id="wheelCanvas" width="500" height="500"></canvas>
+                    <button class="spin-btn" id="spinBtn">🎯 دوران!</button>
+                </div>
+                <div class="result-box" id="resultBox">
+                    <h3>النتيجة:</h3>
+                    <p id="resultText">اضغط على زر الدوران!</p>
+                </div>
+            </div>
+
+            <div class="controls-section">
+                <div class="input-group">
+                    <label for="nameInput">أضف اسم جديد:</label>
+                    <input 
+                        type="text" 
+                        id="nameInput" 
+                        placeholder="مثال: تفاح، موز، برتقال..."
+                        maxlength="20"
+                    >
+                    <button class="add-btn" id="addBtn">➕ إضافة</button>
+                </div>
+
+                <div class="names-list">
+                    <h3>الأسماء المضافة (<span id="count">0</span>):</h3>
+                    <ul id="namesList"></ul>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="clear-btn" id="clearBtn">🗑️ مسح الكل</button>
+                    <button class="sample-btn" id="sampleBtn">🍎 إضافة فواكه</button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>✨ عجلة الحظ الفائقة - استمتع باللعب!</p>
+        </footer>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
