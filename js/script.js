@@ -29,7 +29,6 @@ function drawWheel() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     if (names.length === 0) {
-        // رسم عجلة فارغة
         ctx.beginPath();
         ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
         ctx.fillStyle = '#e2e8f0';
@@ -52,31 +51,35 @@ function drawWheel() {
         const startAngle = index * sliceAngle;
         const endAngle = startAngle + sliceAngle;
 
-        // رسم القسم
         ctx.beginPath();
         ctx.moveTo(centerX, centerY);
         ctx.arc(centerX, centerY, radius, startAngle, endAngle);
         ctx.closePath();
 
-        // تلوين القسم
         ctx.fillStyle = colors[index % colors.length];
         ctx.fill();
 
-        // حدود القسم
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 2; // قللنا السمك قليلاً ليتناسب مع الأقسام الكثيرة
         ctx.stroke();
 
-        // كتابة الاسم
+        // كتابة الاسم (حجم خط ديناميكي حسب عدد الأسماء)
         ctx.save();
         ctx.translate(centerX, centerY);
         ctx.rotate(startAngle + sliceAngle / 2);
         ctx.textAlign = 'right';
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 18px Arial';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
-        ctx.shadowBlur = 4;
-        ctx.fillText(name, radius - 20, 6);
+        
+        // إذا كان عدد الأسماء كبيراً، نصغر الخط ونقربه للحافة لمنع التداخل
+        if (names.length > 30) {
+            ctx.font = 'bold 11px Arial';
+            ctx.fillText(name, radius - 5, 4);
+        } else {
+            ctx.font = 'bold 16px Arial';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+            ctx.shadowBlur = 4;
+            ctx.fillText(name, radius - 15, 5);
+        }
         ctx.restore();
     });
 
@@ -116,8 +119,9 @@ function addName() {
         return;
     }
 
-    if (names.length >= 16) {
-        alert('الحد الأقصى 16 اسماً!');
+    // تم رفع الحد الأقصى إلى 60 لاستيعاب الـ 50 نبات وإمكانية الإضافة
+    if (names.length >= 60) {
+        alert('الحد الأقصى 60 اسماً!');
         return;
     }
 
@@ -141,16 +145,28 @@ function clearAll() {
         names = [];
         updateNamesList();
         resultText.textContent = 'اضغط على زر الدوران!';
-        spinBtn.disabled = true; // تعطيل الزر حتى يتم إضافة أسماء جديدة
+        spinBtn.disabled = true;
     }
 }
 
-// === إضافة فواكه كعينة ===
-function addSampleFruits() {
-    const fruits = ['🍎 تفاح', '🍌 موز', '🍊 برتقال', '🍇 عنب', '🍓 فراولة', '🍉 بطيخ'];
-    names = [...fruits];
+// === إضافة 50 نبات كعينة (التعديل الجديد) ===
+function addSamplePlants() {
+    const plants = [
+        'ورد', 'ياسمين', 'ريحان', 'نعناع', 'زعتر',
+        'بابونج', 'خزامى', 'صبار', 'بلوط', 'زيتون',
+        'نخيل', 'جميز', 'سرو', 'أرز', 'صنوبر',
+        'خروب', 'تين', 'رمان', 'لوز', 'جوز',
+        'كرمة', 'قطن', 'قصب', 'حناء', 'كافور',
+        'مر', 'زنجبيل', 'كركم', 'هيل', 'قرفة',
+        'قرنفل', 'جوزة الطيب', 'شاي', 'قهوة', 'كاكاو',
+        'فانيليا', 'إكليل الجبل', 'مردقوش', 'شمر', 'ينسون',
+        'حبة البركة', 'زعفران', 'لافندر', 'أكاسيا', 'بونساي',
+        'فيكس', 'دراقينا', 'سحلب', 'خبيزة', 'خطمية'
+    ];
+    
+    names = [...plants];
     updateNamesList();
-    spinBtn.disabled = false; // تفعيل الزر لأننا أضفنا أسماء
+    spinBtn.disabled = false;
 }
 
 // === تدوير العجلة ===
@@ -166,21 +182,19 @@ function spinWheel() {
     spinBtn.disabled = true;
     resultText.textContent = '🎲 جاري الدوران...';
 
-    // حساب الدوران العشوائي
-    const spins = 5 + Math.random() * 5; // 5-10 دورات
+    const spins = 5 + Math.random() * 5; 
     const extraDegrees = Math.random() * 360;
     const totalDegrees = (spins * 360) + extraDegrees;
     const totalRadians = (totalDegrees * Math.PI) / 180;
 
     let currentRotation = 0;
-    const duration = 5000; // 5 ثواني
+    const duration = 5000; 
     const startTime = performance.now();
 
     function animate(currentTime) {
         const elapsed = currentTime - startTime;
         const progress = Math.min(elapsed / duration, 1);
 
-        // تأثير التباطؤ (easing)
         const easeOut = 1 - Math.pow(1 - progress, 3);
         currentRotation = totalRadians * easeOut;
 
@@ -189,40 +203,31 @@ function spinWheel() {
         if (progress < 1) {
             requestAnimationFrame(animate);
         } else {
-            // تحديد الفائز
             const finalDegrees = (totalDegrees % 360);
             const sliceAngle = 360 / names.length;
             const pointerAngle = (360 - finalDegrees + 270) % 360;
             const winnerIndex = Math.floor(pointerAngle / sliceAngle);
             const winner = names[winnerIndex];
 
-            // إظهار النتيجة
             resultText.textContent = `🎉 الفائز: ${winner} 🎉`;
-            
-            // تأثير الاحتفال
             celebrateWin();
 
-            // ⭐⭐⭐ التعديل الجديد: حذف الفائز تلقائياً بعد ثانيتين ⭐⭐⭐
+            // حذف الفائز تلقائياً بعد ثانيتين
             setTimeout(() => {
-                // 1. حذف الفائز من المصفوفة
                 names.splice(winnerIndex, 1);
-                
-                // 2. تحديث القائمة ورسم العجلة من جديد
                 updateNamesList();
 
-                // 3. التحقق من عدد الأسماء المتبقية
                 if (names.length === 0) {
                     resultText.textContent = '🏆 انتهت جميع الأسماء!';
                     spinBtn.disabled = true;
                 } else if (names.length === 1) {
                     resultText.textContent = `🏆 الفائز الأخير المتبقي: ${names[0]}`;
-                    spinBtn.disabled = true; // لا يمكن التدوير باسم واحد فقط
+                    spinBtn.disabled = true;
                 } else {
-                    // إذا بقي اسمان أو أكثر، نعيد تفعيل الزر للدوران مجدداً
                     isSpinning = false;
                     spinBtn.disabled = false;
                 }
-            }, 2000); // انتظار ثانيتين ليرى المستخدم الفائز قبل حذفه
+            }, 2000);
         }
     }
 
@@ -242,7 +247,7 @@ function celebrateWin() {
 spinBtn.addEventListener('click', spinWheel);
 addBtn.addEventListener('click', addName);
 clearBtn.addEventListener('click', clearAll);
-sampleBtn.addEventListener('click', addSampleFruits);
+sampleBtn.addEventListener('click', addSamplePlants); // تم تغيير الاسم هنا ليطابق الدالة الجديدة
 
 // === إضافة بالضغط على Enter ===
 nameInput.addEventListener('keypress', (e) => {
