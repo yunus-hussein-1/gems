@@ -141,6 +141,7 @@ function clearAll() {
         names = [];
         updateNamesList();
         resultText.textContent = 'اضغط على زر الدوران!';
+        spinBtn.disabled = true; // تعطيل الزر حتى يتم إضافة أسماء جديدة
     }
 }
 
@@ -149,13 +150,14 @@ function addSampleFruits() {
     const fruits = ['🍎 تفاح', '🍌 موز', '🍊 برتقال', '🍇 عنب', '🍓 فراولة', '🍉 بطيخ'];
     names = [...fruits];
     updateNamesList();
+    spinBtn.disabled = false; // تفعيل الزر لأننا أضفنا أسماء
 }
 
 // === تدوير العجلة ===
 function spinWheel() {
     if (isSpinning || names.length < 2) {
         if (names.length < 2) {
-            alert('يجب إضافة اسمين على الأقل!');
+            alert('يجب إضافة اسمين على الأقل للدوران!');
         }
         return;
     }
@@ -194,12 +196,33 @@ function spinWheel() {
             const winnerIndex = Math.floor(pointerAngle / sliceAngle);
             const winner = names[winnerIndex];
 
-            resultText.textContent = `🎉 ${winner} 🎉`;
-            isSpinning = false;
-            spinBtn.disabled = false;
-
+            // إظهار النتيجة
+            resultText.textContent = `🎉 الفائز: ${winner} 🎉`;
+            
             // تأثير الاحتفال
             celebrateWin();
+
+            // ⭐⭐⭐ التعديل الجديد: حذف الفائز تلقائياً بعد ثانيتين ⭐⭐⭐
+            setTimeout(() => {
+                // 1. حذف الفائز من المصفوفة
+                names.splice(winnerIndex, 1);
+                
+                // 2. تحديث القائمة ورسم العجلة من جديد
+                updateNamesList();
+
+                // 3. التحقق من عدد الأسماء المتبقية
+                if (names.length === 0) {
+                    resultText.textContent = '🏆 انتهت جميع الأسماء!';
+                    spinBtn.disabled = true;
+                } else if (names.length === 1) {
+                    resultText.textContent = `🏆 الفائز الأخير المتبقي: ${names[0]}`;
+                    spinBtn.disabled = true; // لا يمكن التدوير باسم واحد فقط
+                } else {
+                    // إذا بقي اسمان أو أكثر، نعيد تفعيل الزر للدوران مجدداً
+                    isSpinning = false;
+                    spinBtn.disabled = false;
+                }
+            }, 2000); // انتظار ثانيتين ليرى المستخدم الفائز قبل حذفه
         }
     }
 
